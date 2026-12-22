@@ -10,21 +10,21 @@ from .page import check_page
 from .webapp import UserError, uploads
 
 APP = {
-    "name": "clickfix-detector", "colors": ["#1f5fae", "#8cbcf5", "#123a6d"], "icon": "paste",
+    "name": "clickfix-detector", "colors": ["#1f5fae", "#8cbcf5", "#123a6d"], "icon": "paste", "nav": "top",
     "about": "Checks commands, web pages and Windows logs for ClickFix, the trick that makes people paste malware into their own computer.",
     "foot": "Nothing is ever run, opened or downloaded. Addresses are shown as hxxp, so that nobody clicks them.",
     "tabs": [
-        {"id": "command", "icon": "terminal", "title": "Check a command", "looks": [["search", "Decodes Base64, hex and joined text"], ["warn", "Programs that load code from the web"], ["paste", "Comments that pretend to be a human check"], ["target", "MITRE ATT&CK number for every sign"]], "label": "Command", "text": "Did a page tell you to paste something? Paste it here instead.", "button": "Check command", "example": True,
-         "fields": [{"name": "text", "type": "area", "rows": 8, "label": "Command", "placeholder": "powershell -w hidden -enc ..."}],
+        {"id": "command", "form": "console", "icon": "terminal", "title": "Check a command", "looks": [["search", "Decodes Base64, hex and joined text"], ["warn", "Programs that load code from the web"], ["paste", "Comments that pretend to be a human check"], ["target", "MITRE ATT&CK number for every sign"]], "label": "Command", "text": "Did a page tell you to paste something? Paste it here instead.", "button": "Check command", "example": True,
+         "fields": [{"name": "text", "type": "area", "rows": 5, "label": "Command", "placeholder": "powershell -w hidden -enc ..."}],
          "empty": ["Paste a command to see what it does", "Hidden parts are decoded first, then every risky step is listed with its reason."]},
-        {"id": "page", "icon": "page", "title": "Check a web page", "looks": [["paste", "Scripts that fill your clipboard"], ["list", "Instructions with Win + R and Ctrl + V"], ["search", "Commands that are put together from pieces"], ["stop", "Fake Cloudflare and CAPTCHA pages"]], "label": "Web page", "text": "Save the page in the browser or paste its source code.", "button": "Check page", "example": True,
+        {"id": "page", "form": "console", "icon": "page", "title": "Check a web page", "looks": [["paste", "Scripts that fill your clipboard"], ["list", "Instructions with Win + R and Ctrl + V"], ["search", "Commands that are put together from pieces"], ["stop", "Fake Cloudflare and CAPTCHA pages"]], "label": "Web page", "text": "Save the page in the browser or paste its source code.", "button": "Check page", "example": True,
          "fields": [{"name": "files", "type": "files", "many": True, "label": "Saved pages", "hint": "HTML files"}, {"name": "text", "type": "area", "label": "Or the source code"}],
          "empty": ["Check a page without opening it", "The scripts of the page are read and not run."]},
-        {"id": "logs", "icon": "list", "title": "Search process logs", "looks": [["terminal", "Shells started from the Run window"], ["globe", "Shells started by a browser"], ["search", "Hidden and encoded commands"], ["clock", "Sysmon event 1 and Windows event 4688"]], "label": "Process logs", "text": "Search the log of started programs, for example from Sysmon.", "button": "Search logs", "example": True,
+        {"id": "logs", "form": "console", "icon": "list", "title": "Search process logs", "looks": [["terminal", "Shells started from the Run window"], ["globe", "Shells started by a browser"], ["search", "Hidden and encoded commands"], ["clock", "Sysmon event 1 and Windows event 4688"]], "label": "Process logs", "text": "Search the log of started programs, for example from Sysmon.", "button": "Search logs", "example": True,
          "fields": [{"name": "files", "type": "files", "many": True, "label": "Log files", "hint": "JSON, one event per line or a list"},
                     {"name": "min", "type": "select", "label": "Show from", "options": [["35", "Suspicious (35 points)"], ["70", "Malicious (70 points)"], ["1", "Everything with a sign"]]}],
          "empty": ["Find out who has already run a command", "Works with Sysmon event 1, Windows event 4688 and similar exports."]},
-        {"id": "runmru", "icon": "clock", "title": "Check the Run history", "label": "Run history", "text": "Windows remembers what was typed into the Run window. Run this in a terminal and paste the output: reg query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU", "button": "Check history", "example": True,
+        {"id": "runmru", "form": "console", "icon": "clock", "title": "Check the Run history", "label": "Run history", "text": "Windows remembers what was typed into the Run window. Run this in a terminal and paste the output: reg query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU", "button": "Check history", "example": True,
          "fields": [{"name": "text", "type": "area", "rows": 8, "label": "Output of reg query"}],
          "empty": ["Check one computer in a minute", "Each remembered command is checked."]},
     ],
