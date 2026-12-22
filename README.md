@@ -23,7 +23,7 @@ Nothing is ever run or downloaded. Addresses are printed as `hxxps` so that nobo
 pip install git+https://github.com/mirmueezakhtar/clickfix-detector
 ```
 
-Or download [clickfix-detector.pyz](https://github.com/mirmueezakhtar/clickfix-detector/releases/latest) and start it with `python clickfix-detector.pyz`. This one file is the whole program. It needs Python 3.10 or newer and no other libraries.
+Every [release](https://github.com/mirmueezakhtar/clickfix-detector/releases) also has the whole program as one file. Start it with `python clickfix-detector.pyz`. It needs Python 3.10 or newer and no other libraries.
 
 ## Dashboard
 
