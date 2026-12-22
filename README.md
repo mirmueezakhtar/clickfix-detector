@@ -31,7 +31,16 @@ Every [release](https://github.com/mirmueezakhtar/clickfix-detector/releases) al
 clickfix-detector ui
 ```
 
-![The dashboard of clickfix-detector](docs/dashboard.png)
+![The dashboard of clickfix-detector](docs/demo.gif)
+
+<details>
+<summary>Dark colors and phone</summary>
+
+![Dark colors](docs/dark.png)
+
+<img src="docs/phone.png" width="300" alt="On a phone">
+
+</details>
 
 It checks a pasted command, a saved web page, process logs or the history of the Run window. `Show an example` loads a harmless sample in each tab.
 

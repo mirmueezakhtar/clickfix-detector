@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 (2026-12-23)
+
+- Large input like a terminal, the hidden command next to the reasons
+
 ## 1.2.0 (2026-12-23)
 
 - New design of the dashboard: hidden commands are shown layer by layer
