@@ -77,7 +77,7 @@ def _many(rows: list[tuple[str, str, Result]], what: str, total: str = "") -> di
     worst = rows[0][2].verdict if rows else "clean"
     items = [{"level": {"malicious": "critical", "suspicious": "medium", "clean": "good"}[r.verdict], "word": f"{r.score}/100", "title": place, "text": "; ".join(s.text for s in r.signals) or "no sign",
               "code": _safe(cmd)[:3000], "tags": sorted({s.attack for s in r.signals})} for place, cmd, r in rows]
-    return {"verdict": {"level": LEVEL[worst], "title": f"{len(hits)} {what} found" if hits else "Nothing found", "text": ADVICE[worst] if hits else total or "No sign of ClickFix."},
+    return {"verdict": {"level": LEVEL[worst], "title": f"{len(hits)} {what[:-1] if len(hits) == 1 and what.endswith('s') else what} found" if hits else "Nothing found", "text": ADVICE[worst] if hits else total or "No sign of ClickFix."},
             "groups": [{"title": "Commands", "note": "the worst first", "items": items}] if items else [],
             "downloads": [{"label": "Save as JSON", "name": "clickfix.json", "text": json.dumps([{"source": p, "command": c, **r.to_dict()} for p, c, r in rows], indent=2, ensure_ascii=False)}] if rows else []}
 
