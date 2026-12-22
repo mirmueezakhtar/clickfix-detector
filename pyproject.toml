@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clickfix-detector"
+version = "1.0.0"
+description = "Finds ClickFix attacks in copied commands, web pages and Windows process logs"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Mir Mueez Akhtar" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["clickfix", "phishing", "detection", "dfir", "sysmon", "blue-team"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+clickfix-detector = "clickfix_detector.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/mirmueezakhtar/clickfix-detector"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.txt", "*.tsv", "*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
