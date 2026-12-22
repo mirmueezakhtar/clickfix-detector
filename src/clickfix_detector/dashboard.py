@@ -10,21 +10,21 @@ from .page import check_page
 from .webapp import UserError, uploads
 
 APP = {
-    "name": "clickfix-detector", "accent": ["#214f86", "#8dbcf2"],
+    "name": "clickfix-detector", "colors": ["#1f5fae", "#8cbcf5", "#123a6d"], "icon": "paste",
     "about": "Checks commands, web pages and Windows logs for ClickFix, the trick that makes people paste malware into their own computer.",
     "foot": "Nothing is ever run, opened or downloaded. Addresses are shown as hxxp, so that nobody clicks them.",
     "tabs": [
-        {"id": "command", "label": "Command", "text": "Did a page tell you to paste something? Paste it here instead.", "button": "Check command", "example": True,
+        {"id": "command", "icon": "terminal", "title": "Check a command", "looks": [["search", "Decodes Base64, hex and joined text"], ["warn", "Programs that load code from the web"], ["paste", "Comments that pretend to be a human check"], ["target", "MITRE ATT&CK number for every sign"]], "label": "Command", "text": "Did a page tell you to paste something? Paste it here instead.", "button": "Check command", "example": True,
          "fields": [{"name": "text", "type": "area", "rows": 8, "label": "Command", "placeholder": "powershell -w hidden -enc ..."}],
          "empty": ["Paste a command to see what it does", "Hidden parts are decoded first, then every risky step is listed with its reason."]},
-        {"id": "page", "label": "Web page", "text": "Save the page in the browser or paste its source code.", "button": "Check page", "example": True,
+        {"id": "page", "icon": "page", "title": "Check a web page", "looks": [["paste", "Scripts that fill your clipboard"], ["list", "Instructions with Win + R and Ctrl + V"], ["search", "Commands that are put together from pieces"], ["stop", "Fake Cloudflare and CAPTCHA pages"]], "label": "Web page", "text": "Save the page in the browser or paste its source code.", "button": "Check page", "example": True,
          "fields": [{"name": "files", "type": "files", "many": True, "label": "Saved pages", "hint": "HTML files"}, {"name": "text", "type": "area", "label": "Or the source code"}],
          "empty": ["Check a page without opening it", "The scripts of the page are read and not run."]},
-        {"id": "logs", "label": "Process logs", "text": "Search the log of started programs, for example from Sysmon.", "button": "Search logs", "example": True,
+        {"id": "logs", "icon": "list", "title": "Search process logs", "looks": [["terminal", "Shells started from the Run window"], ["globe", "Shells started by a browser"], ["search", "Hidden and encoded commands"], ["clock", "Sysmon event 1 and Windows event 4688"]], "label": "Process logs", "text": "Search the log of started programs, for example from Sysmon.", "button": "Search logs", "example": True,
          "fields": [{"name": "files", "type": "files", "many": True, "label": "Log files", "hint": "JSON, one event per line or a list"},
                     {"name": "min", "type": "select", "label": "Show from", "options": [["35", "Suspicious (35 points)"], ["70", "Malicious (70 points)"], ["1", "Everything with a sign"]]}],
          "empty": ["Find out who has already run a command", "Works with Sysmon event 1, Windows event 4688 and similar exports."]},
-        {"id": "runmru", "label": "Run history", "text": "Windows remembers what was typed into the Run window. Run this in a terminal and paste the output: reg query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU", "button": "Check history", "example": True,
+        {"id": "runmru", "icon": "clock", "title": "Check the Run history", "label": "Run history", "text": "Windows remembers what was typed into the Run window. Run this in a terminal and paste the output: reg query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU", "button": "Check history", "example": True,
          "fields": [{"name": "text", "type": "area", "rows": 8, "label": "Output of reg query"}],
          "empty": ["Check one computer in a minute", "Each remembered command is checked."]},
     ],
@@ -54,14 +54,21 @@ def _points(n: int) -> str:
     return "critical" if n >= 60 else "high" if n >= 35 else "medium" if n >= 20 else "low"
 
 
+def _peel(r: Result) -> dict | None:
+    """From the pasted text to what is hidden in it, one step per layer."""
+    if len(r.layers) < 2:
+        return None
+    steps = [{"label": "What you would paste", "level": "medium", "text": _safe(r.layers[0])[:900]}]
+    steps += [{"label": "Hidden inside" if i == 1 else "And inside of that", "level": "critical", "text": _safe(x)[:900]} for i, x in enumerate(r.layers[1:5], 1)]
+    return {"type": "peel", "title": "Layer by layer", "text": "Decoded on this page and never run.", "layers": steps}
+
+
 def _single(r: Result) -> dict:
     groups = [{"title": "Why", "items": [{"level": _points(s.points), "word": f"+{s.points}", "title": s.text[:1].upper() + s.text[1:], "tags": [s.attack]} for s in r.signals]}] if r.signals else []
-    if r.layers[1:]:
-        groups.append({"title": "Hidden inside", "note": "decoded, not run", "items": [{"level": "info", "word": f"Layer {i}", "title": "Decoded text", "code": _safe(x)[:3000]} for i, x in enumerate(r.layers[1:], 1)]})
     if r.urls:
-        groups.append({"title": "Addresses", "note": "for the block list", "items": [{"level": "info", "word": "Address", "title": _safe(u)} for u in r.urls]})
-    return {"verdict": {"level": LEVEL[r.verdict], "title": r.verdict.capitalize(), "text": ADVICE[r.verdict], "score": r.score}, "groups": groups,
-            "downloads": [{"label": "as JSON", "name": "clickfix.json", "text": json.dumps(r.to_dict(), indent=2, ensure_ascii=False)}]}
+        groups.append({"title": "Addresses", "note": "for the block list", "items": [{"level": "info", "word": "Address", "title": "Block this address", "code": _safe(u)} for u in r.urls]})
+    return {"verdict": {"level": LEVEL[r.verdict], "title": r.verdict.capitalize(), "text": ADVICE[r.verdict], "score": r.score}, "visual": _peel(r), "groups": groups,
+            "downloads": [{"label": "Save as JSON", "name": "clickfix.json", "text": json.dumps(r.to_dict(), indent=2, ensure_ascii=False)}]}
 
 
 def _many(rows: list[tuple[str, str, Result]], what: str, total: str = "") -> dict:
@@ -72,7 +79,7 @@ def _many(rows: list[tuple[str, str, Result]], what: str, total: str = "") -> di
               "code": _safe(cmd)[:3000], "tags": sorted({s.attack for s in r.signals})} for place, cmd, r in rows]
     return {"verdict": {"level": LEVEL[worst], "title": f"{len(hits)} {what} found" if hits else "Nothing found", "text": ADVICE[worst] if hits else total or "No sign of ClickFix."},
             "groups": [{"title": "Commands", "note": "the worst first", "items": items}] if items else [],
-            "downloads": [{"label": "as JSON", "name": "clickfix.json", "text": json.dumps([{"source": p, "command": c, **r.to_dict()} for p, c, r in rows], indent=2, ensure_ascii=False)}] if rows else []}
+            "downloads": [{"label": "Save as JSON", "name": "clickfix.json", "text": json.dumps([{"source": p, "command": c, **r.to_dict()} for p, c, r in rows], indent=2, ensure_ascii=False)}] if rows else []}
 
 
 def command(q: dict) -> dict:
