@@ -9,6 +9,7 @@ from . import __version__
 from .command import Result, check_command
 from .logs import check_events, check_runmru, read_jsonl
 from .page import check_page
+from .term import paint
 
 
 def safe(text: str) -> str:
@@ -18,17 +19,30 @@ def safe(text: str) -> str:
 
 
 def show(r: Result, title: str = "") -> None:
-    print(f"{r.verdict.upper()}  {r.score}/100" + (f"  {title}" if title else ""))
+    print(paint(f"{r.verdict.upper()}  {r.score}/100" + (f"  {title}" if title else "")))
     for s in r.signals:
-        print(f"  +{s.points:<3} {s.text}" + (f"  [{s.attack}]" if s.attack else ""))
+        print(paint(f"  +{s.points:<3} {s.text}" + (f"  [{s.attack}]" if s.attack else "")))
     for x in r.layers[1:]:
         print(f"  decoded: {safe(x)[:300]}")
     for u in r.urls:
         print(f"  address: {safe(u)}")
 
 
+def _ui(argv: list[str]) -> int:
+    from .dashboard import APP, ACTIONS
+    from .webapp import serve
+    p = argparse.ArgumentParser(prog="clickfix-detector ui", description="Opens the dashboard in the browser.")
+    p.add_argument("--port", type=int, default=0, help="default: a free one")
+    p.add_argument("--no-browser", action="store_true", help="only print the address")
+    a = p.parse_args(argv)
+    return serve(APP, ACTIONS, a.port, not a.no_browser)
+
+
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="clickfix-detector", description="Finds ClickFix attacks. Nothing is ever run or downloaded.")
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["ui"]:
+        return _ui(argv[1:])
+    p = argparse.ArgumentParser(prog="clickfix-detector", description="Finds ClickFix attacks. Nothing is ever run or downloaded.", epilog="'clickfix-detector ui' opens the dashboard in the browser.")
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--json", action="store_true")
     sub = p.add_subparsers(dest="what", required=True)
