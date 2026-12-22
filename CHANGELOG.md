@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (2026-12-23)
+
+- New design of the dashboard: hidden commands are shown layer by layer
+- Filters, search, copy buttons, light and dark colors
+
 ## 1.1.0 (2026-12-23)
 
 - Dashboard in the browser: `clickfix-detector ui`
